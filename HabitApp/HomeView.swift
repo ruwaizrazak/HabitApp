@@ -20,13 +20,13 @@ struct HomeView: View {
         NavigationView {
             VStack(spacing: 0) {
                 // Date Header
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(currentDate.formatted(.dateTime.weekday(.wide)))
-                        .font(.title2)
+                        .font(.largeTitle)
                         .fontWeight(.bold)
                     
                     Text(currentDate.formatted(.dateTime.day().month(.wide)))
-                        .font(.subheadline)
+                        .font(.title3)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -46,7 +46,7 @@ struct HomeView: View {
                 .padding(.vertical, 32)
                 
                 // Today's Progress
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text("Today")
                         .font(.title2)
                         .fontWeight(.bold)
@@ -63,18 +63,7 @@ struct HomeView: View {
                 // Habits List
                 if viewModel.habits.isEmpty {
                     Spacer()
-                    VStack(spacing: 12) {
-                        Image(systemName: "checkmark.circle")
-                            .font(.system(size: 60))
-                            .foregroundStyle(.gray.opacity(0.3))
-                        Text("No habits yet")
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                        Text("Go to Activities tab to add your first habit")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
+                    NoHabitsYetView()
                     Spacer()
                 } else {
                     List {
@@ -120,40 +109,7 @@ struct HomeView: View {
     }
 }
 
-// MARK: - Habit Row View
-struct HabitRowView: View {
-    @EnvironmentObject var viewModel: HabitViewModel
-    let habit: Habit
-    
-    var body: some View {
-        HStack {
-            Button {
-                viewModel.toggleCompletion(for: habit)
-            } label: {
-                Image(systemName: viewModel.isCompletedToday(habit) ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(viewModel.isCompletedToday(habit) ? .green : .gray)
-            }
-            .buttonStyle(.plain)
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(habit.title ?? "Untitled")
-                    .font(.body)
-                
-                if let desc = habit.desc, !desc.isEmpty {
-                    Text(desc)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            
-            Spacer()
-        }
-        .padding(.vertical, 8)
-        .contentShape(Rectangle())
-        .background(viewModel.isCompletedToday(habit) ? Color.green.opacity(0.1) : Color.clear)
-    }
-}
+
 
 #Preview {
     HomeView()
