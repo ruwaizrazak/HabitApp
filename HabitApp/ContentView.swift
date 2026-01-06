@@ -9,7 +9,13 @@ import SwiftUI
 import CoreData
 
 struct ContentView: View {
-    @StateObject private var viewModel = HabitViewModel()
+    @Environment(\.managedObjectContext) private var viewContext
+    @StateObject private var viewModel: HabitViewModel
+    
+    init() {
+        let context = PersistenceController.shared.container.viewContext
+        _viewModel = StateObject(wrappedValue: HabitViewModel(context: context))
+    }
     
     var body: some View {
         TabView {
