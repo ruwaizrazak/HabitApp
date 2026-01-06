@@ -8,10 +8,11 @@
 import SwiftUI
 import CoreData
 
+
 @main
 struct HabitAppApp: App {
     let persistenceController = PersistenceController.shared
-
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
