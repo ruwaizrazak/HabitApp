@@ -93,6 +93,80 @@ class HabitViewModel: ObservableObject {
         return (completed, habits.count)
     }
     
+    // MARK: - Calculate Streak
+    func calculateStreak(for habit: Habit) -> Int {
+        let completions = habit.completions as? Set<Completion> ?? []
+        // Get all completion dates, sorted descending
+        let dates = completions.compactMap { $0.date }.sorted(by: { $0 > $1 })
+        
+        guard !dates.isEmpty else { return 0 }
+        
+        var streak = 0
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        
+        // Check if completed today or yesterday to start the streak
+        let mostRecent = calendar.startOfDay(for: dates[0])
+        
+        if mostRecent == today {
+            streak = 1
+        } else if mostRecent == yesterday {
+            streak = 0 // Will increment in loop if we treat it right, or we can start with 0 and check consecutive
+            // Actually, if most recent is yesterday, streak is at least 1 (yesterday).
+            // Let's loop and count consecutive days backwards from today/yesterday.
+        } else {
+            return 0 // Streak broken
+        }
+        
+        // Robust counting:
+        // We look for a completion on 'currentDayToCheck'.
+        // If found, increment streak, move to previous day.
+        // If not found, stop.
+        
+        // Start checking from Today
+        var currentDayToCheck = today
+        
+        // If not completed today, we can still have a streak if we completed yesterday (streak valid for today before completion)
+        // BUT the requirements usually imply "current streak" includes today if done, or up to yesterday.
+        // User asked: "streak count which would reset if the user hasnt completed the habit everyday."
+        
+        // Algorithm:
+        // 1. Check if we have completion today.
+        //    If yes, streak starts at 1. Next check yesterday.
+        //    If no, check if we have completion yesterday.
+        //      If yes, streak starts at 1 (representing yesterday). Next check day before yesterday.
+        //      If no, streak is 0.
+        
+        let completedToday = dates.contains { calendar.isDate($0, inSameDayAs: today) }
+        
+        if completedToday {
+            streak = 1
+            currentDayToCheck = yesterday
+        } else {
+            let completedYesterday = dates.contains { calendar.isDate($0, inSameDayAs: yesterday) }
+            if completedYesterday {
+                streak = 1
+                currentDayToCheck = calendar.date(byAdding: .day, value: -1, to: yesterday)!
+            } else {
+                return 0
+            }
+        }
+        
+        // Count backwards
+        while true {
+            let hasCompletion = dates.contains { calendar.isDate($0, inSameDayAs: currentDayToCheck) }
+            if hasCompletion {
+                streak += 1
+                currentDayToCheck = calendar.date(byAdding: .day, value: -1, to: currentDayToCheck)!
+            } else {
+                break
+            }
+        }
+        
+        return streak
+    }
+    
     // MARK: - Save Context
     private func saveContext() {
         do {
