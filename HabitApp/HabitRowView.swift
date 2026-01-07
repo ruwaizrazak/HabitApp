@@ -6,12 +6,11 @@
 //
 
 import SwiftUI
-import CoreData
-import UIKit
+import UIKit // Keep UIKit for Haptics
 
 struct HabitRowView: View {
     @EnvironmentObject var viewModel: HabitViewModel
-    @ObservedObject var habit: Habit  // ← Changed from 'let' to '@ObservedObject'
+    let habit: Habit // Day 48: Changed from @ObservedObject to let struct
     
     @State private var showCelebration = false
     @State private var scaleEffect: CGFloat = 0.8
@@ -21,7 +20,9 @@ struct HabitRowView: View {
         ZStack {
             HStack {
                 Button {
-                    let isCompleting = !viewModel.isCompletedToday(habit)
+                    // Check local state or viewModel state for 'isCompleting' logic
+                    // Since 'habit' here is the state *before* toggle, we can check !isCompletedToday
+                    let isCompleting = !habit.isCompletedToday
                     
                     withAnimation {
                         viewModel.toggleCompletion(for: habit)
@@ -32,19 +33,19 @@ struct HabitRowView: View {
                         showCelebrationAnimation()
                     }
                 } label: {
-                    Image(systemName: viewModel.isCompletedToday(habit) ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: habit.isCompletedToday ? "checkmark.circle.fill" : "circle")
                         .font(.title2)
-                        .foregroundStyle(viewModel.isCompletedToday(habit) ? .green : .gray)
+                        .foregroundStyle(habit.isCompletedToday ? .green : .gray)
                 }
                 .buttonStyle(.plain)
                 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(habit.title ?? "Untitled")
+                    Text(habit.title)
                         .font(.body)
-                        .strikethrough(viewModel.isCompletedToday(habit))
+                        .strikethrough(habit.isCompletedToday)
                     
-                    if let desc = habit.desc, !desc.isEmpty {
-                        Text(desc)
+                    if !habit.desc.isEmpty {
+                        Text(habit.desc)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -56,7 +57,7 @@ struct HabitRowView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill")
                         .foregroundStyle(.orange)
-                    Text("\(viewModel.calculateStreak(for: habit))")
+                    Text("\(habit.currentStreak)")
                         .font(.subheadline)
                         .bold()
                         .foregroundStyle(.orange)
@@ -68,8 +69,8 @@ struct HabitRowView: View {
             }
             .padding(.vertical, 8)
             .contentShape(Rectangle())
-            .background(viewModel.isCompletedToday(habit) ? Color.green.opacity(0.1) : Color.clear)
-            .cornerRadius(10) // Rounded background for the row
+            .background(habit.isCompletedToday ? Color.green.opacity(0.1) : Color.clear)
+            .cornerRadius(10)
             
             // Celebration Overlay
             if showCelebration {
@@ -110,6 +111,6 @@ struct HabitRowView: View {
 }
 
 #Preview {
-    HabitRowView(habit: Habit())
+    HabitRowView(habit: Habit(title: "Preview Habit", desc: "Just a preview", category: "Test", createdDate: Date(), completedDates: []))
         .environmentObject(HabitViewModel())
 }

@@ -6,40 +6,39 @@
 //
 
 import SwiftUI
-import CoreData
 
 struct HabitDetailView: View {
     @EnvironmentObject var viewModel: HabitViewModel
-    let habit: Habit
+    let habit: Habit // Struct usage
     
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 // Title
-                Text(habit.title ?? "Untitled")
+                Text(habit.title)
                     .font(.title)
                     .fontWeight(.bold)
                 
                 // Description
-                if let desc = habit.desc, !desc.isEmpty {
+                if !habit.desc.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Description")
                             .font(.headline)
                             .foregroundStyle(.secondary)
                         
-                        Text(desc)
+                        Text(habit.desc)
                             .font(.body)
                     }
                 }
                 
                 // Category
-                if let category = habit.category, !category.isEmpty {
+                if !habit.category.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Category")
                             .font(.headline)
                             .foregroundStyle(.secondary)
                         
-                        Text(category)
+                        Text(habit.category)
                             .font(.body)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
@@ -49,15 +48,13 @@ struct HabitDetailView: View {
                 }
                 
                 // Created Date
-                if let createdDate = habit.createdDate {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Created")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        
-                        Text(createdDate.formatted(date: .long, time: .omitted))
-                            .font(.body)
-                    }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Created")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                    
+                    Text(habit.createdDate.formatted(date: .long, time: .omitted))
+                        .font(.body)
                 }
                 
                 Spacer()
@@ -70,7 +67,7 @@ struct HabitDetailView: View {
 
 #Preview {
     NavigationView {
-        HabitDetailView(habit: Habit())
+        HabitDetailView(habit: Habit(title: "Preview", desc: "Detail Preview", category: "Test", createdDate: Date(), completedDates: []))
             .environmentObject(HabitViewModel())
     }
 }

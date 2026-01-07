@@ -6,16 +6,10 @@
 //
 
 import SwiftUI
-import CoreData
 
 struct ContentView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-    @StateObject private var viewModel: HabitViewModel
-    
-    init() {
-        let context = PersistenceController.shared.container.viewContext
-        _viewModel = StateObject(wrappedValue: HabitViewModel(context: context))
-    }
+    // Day 48: StateObject manages the lifecycle of the ViewModel
+    @StateObject private var viewModel = HabitViewModel()
     
     var body: some View {
         TabView {
@@ -36,5 +30,4 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

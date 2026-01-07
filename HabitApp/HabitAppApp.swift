@@ -6,17 +6,14 @@
 //
 
 import SwiftUI
-import CoreData
-
-
 @main
 struct HabitAppApp: App {
-    let persistenceController = PersistenceController.shared
+    // Day 48: We removed persistenceController as we are using UserDefaults now.
     
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                // We don't need to inject managedObjectContext anymore
         }
     }
 }

@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import CoreData
 
 struct ActivitiesView: View {
     @EnvironmentObject var viewModel: HabitViewModel
@@ -31,17 +30,17 @@ struct ActivitiesView: View {
                     }
                 } else {
                     List {
-                        ForEach(viewModel.habits, id: \.id) { habit in
+                        ForEach(viewModel.habits) { habit in // Habit is Identifiable
                             NavigationLink {
                                 HabitDetailView(habit: habit)
                                     .environmentObject(viewModel)
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(habit.title ?? "Untitled")
+                                    Text(habit.title)
                                         .font(.headline)
                                     
-                                    if let desc = habit.desc, !desc.isEmpty {
-                                        Text(desc)
+                                    if !habit.desc.isEmpty {
+                                        Text(habit.desc)
                                             .font(.subheadline)
                                             .foregroundStyle(.secondary)
                                             .lineLimit(2)
@@ -82,5 +81,4 @@ struct ActivitiesView: View {
 #Preview {
     ActivitiesView()
         .environmentObject(HabitViewModel())
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }

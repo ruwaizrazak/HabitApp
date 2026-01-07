@@ -7,7 +7,6 @@
 
 import SwiftUI
 import Combine
-import CoreData
 
 struct HomeView: View {
     @EnvironmentObject var viewModel: HabitViewModel
@@ -67,9 +66,15 @@ struct HomeView: View {
                     Spacer()
                 } else {
                     List {
-                        ForEach(viewModel.habits, id: \.id) { habit in
+                        ForEach(viewModel.habits) { habit in
                             HabitRowView(habit: habit)
-                                .environmentObject(viewModel)
+                            // We don't strictly need .environmentObject(viewModel) here if it's already in the parent context
+                            // but keeping it doesn't hurt.
+                        }
+                        .onDelete { indexSet in
+                            for index in indexSet {
+                                viewModel.deleteHabit(viewModel.habits[index])
+                            }
                         }
                     }
                     .listStyle(.plain)
@@ -114,5 +119,4 @@ struct HomeView: View {
 #Preview {
     HomeView()
         .environmentObject(HabitViewModel())
-        .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
 }
